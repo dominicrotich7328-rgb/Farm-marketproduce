@@ -1,0 +1,103 @@
+{% extends 'marketplace/base.html' %}
+{% load static %}
+{% block content %}
+
+<style class="hero-section">
+  body{
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1200') center/cover; min-height: 100vh;
+  }
+</style>
+
+  <div>
+
+      <div class="p-4 text-center hero-section d-flex flex-column justify-content-center align-items-center">
+        <h1 class="display-3 fw-bold text-white d-flex">- Farm Produce Marketplace -</h1>
+        <h3 class="text-warning fw-bold text-uppercase mt-2" style="letter-spacing: 3px;">FRESH & LOCAL PRODUCTS</h3>
+        <a href="{% url 'product_list' %}" class="btn btn-success rounded-pill mt-3 btn-lg mt-4 px-5 fw-bold">Browse Products</a>
+      </div>
+
+  </div>
+
+<!-- CATEGORIES SECTION -->
+<div class="container mb-5 text-center">
+    <h2 class="text-center btn btn-success">Shop by Category</h2>
+    
+    <!-- Buttons za Category - ZIKO NJE YA LOOP -->
+    <div class="row g-3 justify-content">
+        <div class="col-12 text-center">
+            <a href="{% url 'product_list' %}" class="btn btn-success m-1">All Products</a>
+            <a href="{% url 'product_category' 'fruits' %}" class="btn btn-outline-success m-1">Fruits</a>
+            <a href="{% url 'product_category' 'vegetables' %}" class="btn btn-outline-success m-1">Vegetables</a>
+            <a href="{% url 'product_category' 'dairy' %}" class="btn btn-outline-success m-1">Dairy</a>
+        </div>
+    </div>
+
+    
+    {% comment %}
+    <div class="row g-3 justify-content-center">
+        {% for cat in categories %}
+        <div class="col-6 col-md-3 col-lg-2">
+            <a href="{% url 'product_category' cat %}" class="text-decoration-none">
+                <div class="card text-center border-0 shadow-sm h-100">
+                    <div class="card-footer bg-dark text-white fw-bold py-2">
+                        {{ cat|title }}
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <p class="text-center text-muted">No categories yet</p>
+        {% endfor %}
+    </div>
+    {% endcomment %}
+</div>
+
+  <!-- FEATURED PRODUCTS SECTION -->
+  <div class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+      <h2 class="text-white">Featured Products</h2>
+      
+    </div>
+    <div class="row g-4">
+      {% for product in featured_products %}
+      <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+          <img src="{{ product.image.url }}" class="card-img-top" style="height: 220px; object-fit: cover;"
+            alt="{{ product.name }}">
+          <div class="card-body">
+            <h5 class="card-title fw-bold">{{ product.name }}</h5>
+            <p class="card-text text-muted small mb-1">FARM FRESH</p>
+            <p class="card-text text-muted small">FROM {{ product.farm_name|upper }}</p>
+            <h4 class="fw-bold mt-3">${{ product.price }}/{{ product.unit }}</h4>
+            <a href="{% url 'add_to_cart' product.id %}" class="btn w-100 mt-2 fw-bold text-white"
+              style="background-color: #2d5016;">Shop Now</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-white">No featured products. Tick 'featured' kwa products kwa admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- YOUR OLD FEATURES SECTION - Keep it -->
+  <div class="container py-5 bg-white rounded-3">
+    <div class="row text-center g-4">
+      <div class="col-md-4">
+        <h5 class="fw-bold">Support Farmers</h5>
+        <p class="text-muted">Directly connect with local growers and communities.</p>
+      </div>
+      <div class="col-md-4">
+        <h5 class="fw-bold">Freshness Guaranteed</h5>
+        <p class="text-muted">Seasonal produce harvested and delivered quickly.</p>
+      </div>
+      <div class="col-md-4">
+        <h5 class="fw-bold">Easy Ordering</h5>
+        <p class="text-muted">Simple cart and checkout to get food faster.</p>
+      </div>
+    </div>
+  </div>
+
+
+
+{% endblock %}

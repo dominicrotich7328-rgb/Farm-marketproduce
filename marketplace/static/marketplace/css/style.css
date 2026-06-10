@@ -1,0 +1,46 @@
+#market-map,
+#detail-map {
+  min-height: 420px;
+  width: 100%;
+}
+
+body {
+  background-color: #f8fafc;
+}
+
+.card {
+  border: none;
+}
+
+/* Landing page styles */
+.landing-hero {
+  background: linear-gradient(180deg, #f0fff4 0%, #ffffff 60%);
+  padding: 4rem 1rem;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(50, 115, 60, 0.08);
+  margin-bottom: 2rem;
+}
+.landing-hero .display-4 {
+  color: #0f5132;
+  font-weight: 700;
+}
+.landing-hero .lead {
+  color: #234d20;
+}
+.cta-btn {
+  background-color: #2f8f3f;
+  border-color: #2f8f3f;
+}
+.cta-btn:hover {
+  background-color: #246c31;
+  border-color: #246c31;
+}
+.features {
+  margin-top: 1.5rem;
+}
+.features .feature {
+  padding: 1rem;
+}
+@media (min-width: 768px) {
+  .landing-hero { padding: 6rem 2rem; }
+}

@@ -1,0 +1,78 @@
+{% extends 'marketplace/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="row gy-4 fixed-top">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h3">{{ seller.name }}</h1>
+        {% if seller.bio %}
+          <p>{{ seller.bio }}</p>
+        {% endif %}
+        <p><strong>Location:</strong> {{ seller.location_label }}</p>
+        {% if seller.phone %}<p><strong>Phone:</strong> {{ seller.phone }}</p>{% endif %}
+        {% if seller.email %}<p><strong>Email:</strong> <a href="mailto:{{ seller.email }}">{{ seller.email }}</a></p>{% endif %}
+        <a href="{% url 'product_list' %}" class="btn btn-outline-secondary mt-3">Browse all products</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="h5">Listings from this seller</h3>
+        {% if products %}
+          <ul class="list-group list-group-flush">
+            {% for product in products %}
+              <li class="list-group-item d-flex justify-content-between align-items-start">
+                <div>
+                  <a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a>
+                  <div class="small text-muted">{{ product.location_label }}</div>
+                </div>
+                <span class="badge bg-success rounded-pill">Ksh{{ product.price }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">This seller has no listed products yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mt-4">
+  <div class="card-body">
+    <h3 class="h5">Seller product map</h3>
+    <div id="seller-map" class="rounded" style="height: 500px;"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ product_data|json_script:'seller-product-data' }}
+<script>
+  const rawData = JSON.parse(document.getElementById('seller-product-data').textContent || '[]');
+  const map = L.map('seller-map');
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors',
+  }).addTo(map);
+
+  const clusterGroup = L.markerClusterGroup();
+  rawData.forEach(item => {
+    if (item.latitude && item.longitude) {
+      const marker = L.marker([item.latitude, item.longitude]);
+      marker.bindPopup(`<strong>${item.name}</strong><br>${item.address}, ${item.city}`);
+      clusterGroup.addLayer(marker);
+    }
+  });
+
+  map.addLayer(clusterGroup);
+  const latlngs = rawData.filter(i => i.latitude && i.longitude).map(i => [i.latitude, i.longitude]);
+  if (latlngs.length) {
+    map.fitBounds(L.latLngBounds(latlngs).pad(0.25));
+  } else {
+    map.setView([0, 0], 2);
+  }
+</script>

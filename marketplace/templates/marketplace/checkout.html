@@ -1,0 +1,83 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="row gy-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="card-title">Checkout</h2>
+        <p class="text-muted">Buying <strong>{{ product.name }}</strong> for <strong>Ksh{{ product.price }}</strong> each.</p>
+        {% if product.seller %}
+          <p><strong>Seller:</strong> <a href="{{ product.seller.get_absolute_url }}">{{ product.seller.name }}</a></p>
+        {% endif %}
+        <p><strong>Shipping from:</strong> {{ product.location_label }}</p>
+        <div class="mt-3">
+          <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-secondary">Back to product</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="h5">Buyer details</h3>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            {{ form.buyer_name }}
+            {{ form.buyer_name.errors }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            {{ form.buyer_email }}
+            {{ form.buyer_email.errors }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Delivery address</label>
+            {{ form.buyer_address }}
+            {{ form.buyer_address.errors }}
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Quantity</label>
+              {{ form.quantity }}
+              {{ form.quantity.errors }}
+            </div>
+            <div class="col-md-8">
+              <label class="form-label">Order total</label>
+              <div class="form-control bg-light" id="checkout-total">Ksh{{ product.price }}</div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            {{ form.notes }}
+          </div>
+          <button type="submit" class="btn btn-success">Place order</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Location picker removed -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const quantityInput = document.getElementById('id_quantity');
+  const totalOutput = document.getElementById('checkout-total');
+  const price = Number({{ product.price|floatformat:2 }});
+
+  function updateTotal() {
+    const quantity = Number(quantityInput.value || 1);
+    totalOutput.textContent = `Ksh${(price * Math.max(quantity, 1)).toFixed(2)}`;
+  }
+
+  quantityInput.addEventListener('change', updateTotal);
+  quantityInput.addEventListener('input', updateTotal);
+  updateTotal();
+</script>
+
+<!-- pick-location script removed -->
+{% endblock %}

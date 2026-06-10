@@ -1,0 +1,26 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body text-center">
+        <h1 class="display-6 text-success">Payment Completed</h1>
+        <p class="lead">Thank you for your purchase. Your order has been placed successfully.</p>
+        <div class="mb-4">
+          <strong>Total paid:</strong> ksh{{ total }}
+        </div>
+        <ul class="list-group text-start mb-4">
+          {% for order in orders %}
+            <li class="list-group-item">
+              <strong>{{ order.quantity }} x {{ order.product.name }}</strong><br>
+              {{ order.product.location_label }}
+            </li>
+          {% endfor %}
+        </ul>
+        <a class="btn btn-success me-2" href="{% url 'product_list' %}">Continue shopping</a>
+        <a class="btn btn-outline-secondary" href="{% url 'cart_view' %}">View cart</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
