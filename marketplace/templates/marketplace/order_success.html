@@ -1,22 +1,47 @@
-{% extends 'marketplace/base.html' %}
+{% extends "marketplace/base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-lg-8">
-    <div class="card shadow-sm">
-      <div class="card-body text-center">
-        <h1 class="display-6 text-success">Order Confirmed</h1>
-        <p class="lead">Thank you, {{ order.buyer_name }}. Your order has been received.</p>
-        <ul class="list-group mb-4 text-start">
-          <li class="list-group-item"><strong>Product:</strong> {{ order.product.name }}</li>
-          <li class="list-group-item"><strong>Quantity:</strong> {{ order.quantity }}</li>
-          <li class="list-group-item"><strong>Total:</strong> Ksh{{ order.total_amount }}</li>
-          <li class="list-group-item"><strong>Delivery address:</strong> {{ order.buyer_address }}</li>
-          <li class="list-group-item"><strong>Order placed:</strong> {{ order.created_at|date:'M d, Y H:i' }}</li>
-        </ul>
-        <a class="btn btn-success me-2" href="{% url 'product_list' %}">Continue shopping</a>
-        <a class="btn btn-outline-secondary" href="{% url 'product_detail' order.product.pk %}">View product</a>
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-success">Manage Orders</h2>
+    <a href="{% url 'seller_dashboard' %}" class="btn btn-outline-success">⬅ Back to Dashboard</a>
+  </div>
+
+  <div class="list-group shadow-sm">
+    {% for order in orders %}
+    <div class="list-group-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <strong>Order #{{ order.id }}</strong><br>
+          Buyer: {{ order.buyer.username }}<br>
+          Products:
+          <ul class="mb-1">
+            {% for item in order.items.all %}
+              <li>{{ item.product.name }} (x{{ item.quantity }})</li>
+            {% endfor %}
+          </ul>
+          <span class="badge 
+            {% if order.status == 'Pending' %} bg-warning 
+            {% elif order.status == 'Completed' %} bg-success 
+            {% elif order.status == 'Cancelled' %} bg-danger 
+            {% else %} bg-secondary {% endif %}">
+            {{ order.status }}
+          </span>
+        </div>
+        <div class="text-end">
+          <p class="fw-bold">Total: Ksh {{ order.total_price }}</p>
+          {% if order.status == 'Pending' %}
+            <a href="{% url 'mark_order_completed' order.id %}" class="btn btn-sm btn-success">Mark Complete</a>
+            <a href="{% url 'cancel_order' order.id %}" class="btn btn-sm btn-danger">Cancel</a>
+          {% endif %}
+        </div>
       </div>
     </div>
+    {% empty %}
+    <div class="list-group-item text-center text-muted">No orders yet.</div>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}
+
+
+

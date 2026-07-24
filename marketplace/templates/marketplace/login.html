@@ -1,0 +1,59 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="container mt-5 pt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-success text-white text-center rounded-top-4">
+          <h4 class="mb-0 fw-bold" style="font-family: 'Poppins', sans-serif;">
+            🌾 Welcome Back to Farm Market
+          </h4>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.errors %}
+              <div class="alert alert-danger rounded-3">
+                Invalid username or password. Please try again.
+              </div>
+            {% endif %}
+
+            <!-- Username -->
+            <div class="mb-3">
+              <label for="username" class="form-label fw-semibold">Username</label>
+              <input type="text" name="username" id="username" class="form-control form-control-lg"
+                     placeholder="Enter your username" required>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="password" class="form-label fw-semibold">Password</label>
+              <input type="password" name="password" id="password" class="form-control form-control-lg"
+                     placeholder="Enter your password" required>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid mt-4">
+              <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm">
+                Login
+              </button>
+            </div>
+          </form>
+
+          <!-- Links -->
+          <div class="text-center mt-4">
+            <p class="mb-0">
+              Don’t have an account?
+              <a href="{% url 'register' %}" class="text-success fw-bold text-decoration-none">Register here</a>
+            </p>
+            <p class="mt-2">
+              <a href="{% url 'password_reset' %}" class="text-danger fw-bold text-decoration-none">Forgot Password?</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

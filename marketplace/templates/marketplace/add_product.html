@@ -1,0 +1,49 @@
+{% extends 'marketplace/base.html' %}
+
+{% block title %}Add Product{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Add New Product</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Display form fields nicely -->
+                <div class="mb-3">
+                    {{ form.as_p }}
+                </div>
+
+                <!-- Error messages -->
+                {% if form.errors %}
+                  <div class="alert alert-danger">
+                      <strong>Oops!</strong> Please fix the errors below:
+                      <ul class="mb-0">
+                          {% for field, errors in form.errors.items %}
+                              <li>{{ field }}: {{ errors|join:", " }}</li>
+                          {% endfor %}
+                      </ul>
+                  </div>
+                {% endif %}
+
+                <!-- Buttons -->
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-check-circle"></i> Save Product
+                    </button>
+                    <a href="{% url 'product_list' %}" class="btn btn-secondary px-4">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+

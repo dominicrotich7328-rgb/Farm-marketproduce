@@ -1,21 +1,20 @@
 from django import forms
-
 from .models import Order
+from .models import Product
 
+from django.contrib.auth.models import User
+from django.contrib.auth.forms import UserCreationForm
+from .models import Profile
 
 class CheckoutForm(forms.ModelForm):
     class Meta:
         model = Order
-        fields = ['buyer_name', 'buyer_email', 'buyer_address', 'quantity', 'notes']
+        fields = ['buyer_name', 'buyer_email', 'buyer_address']
         widgets = {
             'buyer_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Your name'}),
-            'buyer_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'you@example.com'}),
-            'buyer_address': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Delivery address'}),
-            'quantity': forms.NumberInput(attrs={'class': 'form-control', 'min': 1}),
-            'notes': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Add a note or delivery instruction (optional)'}),
+            'buyer_email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Your email'}),
+            'buyer_address': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Delivery address'}),
         }
-
-
 class PaymentForm(forms.Form):
     PAYMENT_METHODS = [
         ('card', 'Credit/Debit Card'),
@@ -43,3 +42,39 @@ class PaymentForm(forms.Form):
             if not card_name or not card_number or not expiry or not cvc:
                 raise forms.ValidationError('Enter valid card details to complete payment.')
         return cleaned
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Product
+        fields = [
+            'name', 'description', 'price', 'quantity',
+            'image', 'address', 'city', 'state',
+            'category', 'featured', 'latitude', 'longitude'
+        ]
+class UserRegisterForm(UserCreationForm):
+    ROLE_CHOICES = [
+        ('buyer', 'Buyer'),
+        ('seller', 'Seller'),
+    ]
+    role = forms.ChoiceField(choices=ROLE_CHOICES, widget=forms.RadioSelect)
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password1', 'password2', 'role']
+
+class CustomUserCreationForm(UserCreationForm):
+    ROLE_CHOICES = [
+        ('buyer', 'Buyer'),
+        ('seller', 'Seller'),
+    ]
+    role = forms.ChoiceField(choices=ROLE_CHOICES, widget=forms.RadioSelect)
+
+    class Meta:
+        model = User
+        fields = ("username", "password1", "password2", "role")
+
+    def save(self, commit=True):
+        user = super().save(commit)
+        role = self.cleaned_data["role"]
+        # Ensure profile exists and update role
+        Profile.objects.filter(user=user).update(role=role)
+        return user

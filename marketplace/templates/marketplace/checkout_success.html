@@ -1,0 +1,8 @@
+{% extends "marketplace/base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2>Payment Successful</h2>
+  <p>Your order has been placed and payment is being confirmed by M-Pesa.</p>
+  <a href="{% url 'cart' %}" class="btn btn-primary">Back to Cart</a>
+</div>
+{% endblock %}

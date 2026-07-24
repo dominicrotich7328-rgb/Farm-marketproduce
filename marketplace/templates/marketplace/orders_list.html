@@ -1,0 +1,44 @@
+{% extends "marketplace/base.html" %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4">Orders for Your Products</h2>
+
+  {% if orders %}
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>Order ID</th>
+          <th>Buyer</th>
+          <th>Status</th>
+          <th>Products</th>
+          <th>Total</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td>#{{ order.id }}</td>
+          <td>{{ order.buyer_name }} ({{ order.buyer_email }})</td>
+          <td>{{ order.status|title }}</td>
+          <td>
+            <ul class="list-unstyled">
+              {% for item in order.items.all %}
+                <li>
+                  {{ item.product.name }} — {{ item.quantity }} × {{ item.price }} = {{ item.subtotal }}
+                </li>
+              {% endfor %}
+            </ul>
+          </td>
+          <td>{{ order.total }}</td>
+          <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted">No orders found for your products yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+

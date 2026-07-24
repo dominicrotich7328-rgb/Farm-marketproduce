@@ -1,0 +1,140 @@
+{% extends 'marketplace/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4 mt-5">
+  
+  <!-- Page Header & Primary Action -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">Seller Dashboard</h2>
+      <p class="text-muted mb-0">Manage your products and track your recent orders.</p>
+    </div>
+    <a href="{% url 'add_product' %}" class="btn btn-success shadow-sm mt-3 mt-md-0">
+      <i class="bi bi-plus-lg me-1"></i> Add New Product
+    </a>
+  </div>
+
+  <!-- Summary Stats -->
+  <div class="row g-3 mb-4">
+    <!-- Products Stat -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-shrink-0 bg-success bg-opacity-10 rounded-3 p-3 me-3">
+              <i class="bi bi-box-seam text-success fs-4"></i>
+            </div>
+            <div>
+              <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Products Listed</h6>
+              <h3 class="fw-bold mb-0">{{ products_count }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Orders Stat -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-shrink-0 bg-warning bg-opacity-10 rounded-3 p-3 me-3">
+              <i class="bi bi-clock-history text-warning fs-4"></i>
+            </div>
+            <div>
+              <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Orders Pending</h6>
+              <h3 class="fw-bold mb-0">{{ pending_orders }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Sales Stat -->
+    <div class="col-md-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center">
+            <div class="flex-shrink-0 bg-primary bg-opacity-10 rounded-3 p-3 me-3">
+              <i class="bi bi-graph-up-arrow text-primary fs-4"></i>
+            </div>
+            <div>
+              <h6 class="text-muted mb-1 small text-uppercase fw-semibold">Total Sales</h6>
+              <h3 class="fw-bold mb-0">{{ total_sales }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Products Section -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-transparent border-bottom d-flex justify-content-between align-items-center py-3">
+      <h5 class="card-title mb-0 fw-bold">My Products</h5>
+      <span class="badge bg-light text-dark rounded-pill border">{{ products_count }} Total</span>
+    </div>
+    
+    <div class="list-group list-group-flush">
+      {% for product in products %}
+      <div class="list-group-item d-flex align-items-center py-3 border-start-0 border-end-0">
+        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="rounded-3 me-3" width="60" height="60" style="object-fit: cover; background-color: #f8f9fa;">
+        <div class="flex-grow-1">
+          <h6 class="mb-1 fw-semibold">{{ product.name }}</h6>
+          <p class="mb-0 text-muted small">Price: <span class="fw-bold text-dark">{{ product.price }}</span></p>
+        </div>
+        <div class="ms-auto d-flex gap-2">
+          <a href="{% url 'edit_product' product.id %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Edit</a>
+          <a href="{% url 'delete_product' product.id %}" class="btn btn-sm btn-outline-danger rounded-pill px-3">Delete</a>
+        </div>
+      </div>
+      {% empty %}
+      <div class="list-group-item text-center py-5">
+        <i class="bi bi-inbox text-muted fs-1 d-block mb-2"></i>
+        <p class="text-muted mb-0">No products listed yet. <a href="{% url 'add_product' %}" class="text-decoration-none">Add your first product</a>.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Recent Orders Section -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent border-bottom py-3">
+      <h5 class="card-title mb-0 fw-bold">Recent Orders</h5>
+    </div>
+    
+    <div class="list-group list-group-flush">
+      {% for order in recent_orders %}
+      <div class="list-group-item d-flex align-items-center justify-content-between py-3 border-start-0 border-end-0">
+        <div class="d-flex align-items-center">
+          <div class="bg-primary bg-opacity-10 rounded-3 p-2 me-3">
+            <i class="bi bi-receipt-cutoff text-primary"></i>
+          </div>
+          <div>
+            <h6 class="mb-0 fw-semibold">Order #{{ order.id }}</h6>
+            <small class="text-muted">Recent Activity</small>
+          </div>
+        </div>
+        <span class="badge rounded-pill fs-6 fw-normal px-3 py-2 
+          {% if order.status == 'Pending' %}bg-warning text-dark
+          {% elif order.status == 'Completed' or order.status == 'Delivered' %}bg-success
+          {% elif order.status == 'Cancelled' %}bg-danger
+          {% else %}bg-secondary{% endif %}">
+          {{ order.status }}
+        </span>
+      </div>
+      {% empty %}
+      <div class="list-group-item text-center py-5">
+        <i class="bi bi-cart-x text-muted fs-1 d-block mb-2"></i>
+        <p class="text-muted mb-0">No recent orders to display.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+
+

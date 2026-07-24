@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+   
     'marketplace.apps.MarketplaceConfig',
     
 ]
@@ -125,13 +126,15 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-LOGIN_REDIRECT_URL = '/'
+LOGIN_REDIRECT_URL = "/dashboard/"
 LOGOUT_REDIRECT_URL = '/'
 LOGIN_URL = '/login/'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
-MPESA_CONSUMER_KEY = 'YOUR_CONSUMER_KEY_HERE'
-MPESA_CONSUMER_SECRET = 'YOUR_CONSUMER_SECRET_HERE'
+MPESA_CONSUMER_KEY = '8I3bq2dwBvlKoZQ3d5ngn8JCs2xsqePsDoeL3RmoNtFTJbME'
+MPESA_CONSUMER_SECRET = 'oyP8PhWCFYUVXtTRoR8DcyhE0ntfWSoYUK5pAdiddachAhHTyk3gj5Z6Xs4gTLCT'
 MPESA_SHORTCODE = '174379'
-MPESA_PASSKEY = 'YOUR_PASSKEY_HERE'
+MPESA_PASSKEY = 'bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919'
 MPESA_CALLBACK_URL = 'httpd://google'

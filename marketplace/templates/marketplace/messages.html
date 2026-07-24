@@ -1,0 +1,57 @@
+{% extends "marketplace/base.html" %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold text-success">Messages</h2>
+    <a href="{% url 'seller_dashboard' %}" class="btn btn-outline-success">⬅ Back to Dashboard</a>
+  </div>
+
+  <!-- Messages List -->
+  <div class="list-group shadow-sm">
+    {% for msg in messages %}
+    <div class="list-group-item">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ msg.sender.username }}</strong>
+          <p class="mb-1 text-muted">{{ msg.subject }}</p>
+          <p>{{ msg.body }}</p>
+        </div>
+        <small class="text-secondary">{{ msg.created_at|date:"M d, Y H:i" }}</small>
+      </div>
+    </div>
+    {% empty %}
+    <div class="list-group-item text-center text-muted">No messages yet.</div>
+    {% endfor %}
+  </div>
+
+  <!-- Compose Message -->
+  <div class="mt-5">
+    <h4 class="fw-bold mb-3">Send a Message</h4>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label for="recipient" class="form-label">Recipient</label>
+        <select name="recipient" id="recipient" class="form-select">
+          {% for buyer in buyers %}
+          <option value="{{ buyer.id }}">{{ buyer.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-3">
+        <label for="subject" class="form-label">Subject</label>
+        <input type="text" name="subject" id="subject" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label for="body" class="form-label">Message</label>
+        <textarea name="body" id="body" rows="4" class="form-control" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-success">Send Message</button>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+

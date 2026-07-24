@@ -1,0 +1,10 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="container mt-5 text-center">
+  <h1 class="display-5 text-primary">💳 Payment Pending</h1>
+  <p class="lead text-muted">
+    Your payment is being processed. Please wait or check your orders page for updates.
+  </p>
+  <a href="{% url 'orders_list' %}" class="btn btn-success mt-3">View My Orders</a>
+</div>
+{% endblock %}

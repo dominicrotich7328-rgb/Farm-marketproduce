@@ -1,0 +1,8 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h2>Welcome to your dashboard!</h2>
+<p>Here you can view your account overview and navigate to your buyer or seller dashboard.</p>
+<a href="{% url 'buyer_dashboard' %}">Go to Buyer Dashboard</a> |
+<a href="{% url 'seller_dashboard' %}">Go to Seller Dashboard</a>
+{% endblock %}

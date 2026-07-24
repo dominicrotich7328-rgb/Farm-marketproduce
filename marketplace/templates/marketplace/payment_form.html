@@ -1,0 +1,42 @@
+{% extends 'marketplace/base.html' %}
+{% block content %}
+<div class="container mt-5 pt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-lg border-0">
+        <div class="card-header bg-success text-white text-center">
+          <h4 class="mb-0">Complete Your Payment</h4>
+        </div>
+        <div class="card-body p-4">
+          <p class="lead text-center mb-4">
+            You’re about to pay <strong>Ksh {{ order.total }}</strong> 
+            for <span class="fw-bold">Order #{{ order.id }}</span>.
+          </p>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-group mb-3">
+              <label for="phone_number" class="form-label fw-bold">M‑Pesa Phone Number</label>
+              <input type="text" name="phone_number" id="phone_number" 
+                     class="form-control form-control-lg" 
+                     placeholder="2547XXXXXXXX" required>
+              <small class="form-text text-muted">
+                Enter your Safaricom number in international format.
+              </small>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100">
+              <i class="bi bi-phone"></i> Pay with M‑Pesa
+            </button>
+          </form>
+        </div>
+        <div class="card-footer text-center text-muted">
+          You’ll receive an STK Push on your phone. Confirm with your M‑Pesa PIN to complete payment.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

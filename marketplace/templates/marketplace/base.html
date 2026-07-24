@@ -5,89 +5,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>
-    Farm Produce Marketplace
-  </title>
+  <title>Farm Produce Marketplace</title>
+  <!-- Bootstrap CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
- <link rel="stylesheet" href="{% static 'marketplace/css/style.css' %}">
- <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{% static 'marketplace/css/style.css' %}">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet">
 </head>
 
 <body>
-   <nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top">
-    
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-success fixed-top py-2">
     <div class="container-lg">
-      <img src="{% static 'images\mangoes.jpg' %}" alt="Logo" width="40" height="40" class="d-inline-block align-text-top me-2 rounded-circle">
-      <a class="navbar-brand" href="{% url 'landing' %}"style="  font-family: 'Dancing Script', cursive;
-                             font-optical-sizing: auto;
-                             font-style: normal;">Farm Produce Marketplace</a>
+      <img src="{% static 'images/mangoes.jpg' %}" alt="Logo" width="50" height="40"
+        class="d-inline-block align-text-top me-2 rounded-circle">
+      <a class="navbar-brand" href="{% url 'landing' %}">
+        Farm Produce Marketplace
       </a>
-      <button class=" navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link active bg-secondary  text-dark fw-bold px-3 mx-1 rounded-pill" aria-current="page"
-                href="{% url 'landing' %}">Home</a>
-            </li>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          {% if user.is_authenticated %}
+            {% if user.profile.role == 'buyer' %}
+              <li class="nav-item">
+                <a class="nav-link fw-bold px-3 mx-1 rounded-pill bg-light text-dark"
+                   href="{% url 'buyer_dashboard' %}">Buyer Dashboard</a>
+              </li>
+            {% elif user.profile.role == 'seller' %}
+              <li class="nav-item">
+                <a class="nav-link fw-bold px-3 mx-1 rounded-pill bg-light text-dark"
+                   href="{% url 'seller_dashboard' %}">Seller Dashboard</a>
+              </li>
+            {% endif %}
+
 
             <li class="nav-item">
-              <a class="nav-link bg-secondary text-dark fw-bold px-4 mx-1 rounded-pill"
-                href="{% url 'product_list' %}">Shop</a>
-            </li>
-
-            <li class="nav-item">
-              <a class="nav-link bg-secondary  text-dark fw-bold px-3 mx-1 rounded-pill"
-                href="{% url 'cart_view' %}">Cart
-                {% if cart_count %}
-                <span class="badge bg-warning text-dark ms-1">{{ cart_count }}</span>
-                {% endif %}
-              </a>
-            </li> 
-
-            {% if user.is_authenticated %}
-            <span style="color: white; margin: 0 10px">{{ user.username }}</span>
-            <li>
               <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
-         <button type="submit" class="nav-link bg-secondary  text-dark fw-bold px-3 mx-1 rounded-pill" style="border: none; background: none;cursor: pointer;">Logout</button>
-         </form>
+                <button type="submit" class="btn btn-link nav-link fw-bold px-3 mx-1 rounded-pill bg-light text-dark"
+                        style="border:none;cursor:pointer;">Logout</button>
+              </form>
             </li>
-            {% else %}
-            <li>
-              <a class="nav-link bg-secondary  text-dark fw-bold px-3 mx-1 rounded-pill" href="{% url 'login' %}">Login</a>
+            <span class="text-white ms-2">{{ user.username }}</span>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link fw-bold px-3 mx-1 rounded-pill bg-light text-dark"
+                 href="{% url 'login' %}">Login</a>
             </li>
-            <li>
-              <a class="nav-link bg-secondary  text-dark fw-bold px-3 mx-1 rounded-pill" href="{% url 'register' %}">Register</a>
+            <li class="nav-item">
+              <a class="nav-link fw-bold px-3 mx-1 rounded-pill bg-light text-dark"
+                 href="{% url 'register' %}">Register</a>
             </li>
-            {% endif %}
-          </ul>
-        </div>
+          {% endif %}
+        </ul>
+      </div>
     </div>
   </nav>
-   <main class="container-lg" style="margin-top: 100px;">
-    {% block content %}{% endblock %}
-   </main>
-  <footer class="text-center py-4 bg-light">
-    <div class="container">
-      <small class="h4"
-        style="font-family: 'Dancing Script', cursive; font-optical-sizing: auto; font-style: normal;">Farm Produce
-        Marketplace.</small>
-     
-    </div>
-  </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-..."
-    crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-o5NytE4i4I/eYhGfrKJYQZBEvVYlV5wDcq3gXBa9Auo=" crossorigin=""></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <!-- Main Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+<!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   {% block scripts %}{% endblock %}
 </body>
-
 </html>
-
-
-

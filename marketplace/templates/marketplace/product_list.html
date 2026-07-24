@@ -2,15 +2,19 @@
 {% load static %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 {% endblock %}
 
 {% block content %}
-<div class="mb-4 mt-5 text-center">
-  <h1 class="display-3" style="font-family: 'Dancing Script', cursive; font-optical-sizing: auto; font-style: normal;">Farm Produce Marketplace</h1>
-  <p class="lead ps-3 pe-3 fst-italic">Browse local farm produce, filter by location, and order directly from seller profiles.</p>
-  </div>
+<div class="mb-4 mt-5 text-center text-black">
+  <h1 class="display-3 text-black">🌾 Farm Produce Marketplace</h1>
+  <p class="lead ps-3 pe-3 fst-italic">
+    Browse local farm produce, filter by location, and order directly from farmers.
+  </p>
+</div>
+
+<!-- Filter form -->
 <div class="card mb-4 shadow-sm">
   <div class="card-body">
     <form method="get" class="row g-3">
@@ -20,30 +24,11 @@
           placeholder="Product, seller, or keyword">
       </div>
       <div class="col-md-2">
-        <label class="form-label" for="city">City</label>
-        <select id="city" name="city" class="form-select">
-          <option value="">All cities</option>
-          {% for option in cities %}
-          <option value="{{ option }}" {% if city == option %}selected{% endif %}>{{ option }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-md-2">
         <label class="form-label" for="state">State</label>
         <select id="state" name="state" class="form-select">
           <option value="">All states</option>
           {% for option in states %}
-          <option value="{{ option }}" {% if state == option %}selected{% endif %}>{{ option }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-md-2">
-        <label class="form-label" for="seller">Seller</label>
-        <select id="seller" name="seller" class="form-select">
-          <option value="">All sellers</option>
-          {% for seller in sellers %}
-          <option value="{{ seller.slug }}" {% if seller_slug == seller.slug %}selected{% endif %}>{{ seller.name }}
-          </option>
+          <option value="{{ option }}" {% if option == state %}selected{% endif %}>{{ option }}</option>
           {% endfor %}
         </select>
       </div>
@@ -65,73 +50,122 @@
   </div>
 </div>
 
+<!-- Map + Products -->
 <div class="row gy-4">
   <div class="col-lg-7">
     <div class="card shadow-sm p-2">
       <div class="card-body">
-        <h3 class="h5">Product locations</h3>
+        <h3 class="h5">Product Locations</h3>
         <div id="map" class="rounded" style="height: 500px; width: 100%;"></div>
       </div>
     </div>
   </div>
+
   <div class="col-lg-5">
     <h2 class="h4">Available Products</h2>
-    {% if products %}
-    <div class="list-group">
-      {% for product in products %}
-      <a href="{% url 'product_detail' product.pk %}" class="list-group-item list-group-item-action">
-        <div class="d-flex w-100 justify-content-between">
-          <div>
-            <h5 class="mb-1">{{ product.name }}</h5>
-            <small class="text-muted">{{ product.location_label }}</small>
-          </div>
-          <div class="text-end">
-            <span class="h5 text-success">Ksh{{ product.price }}</span>
-            {% if product.seller %}
-            <p class="mb-0"><small>Seller: {{ product.seller.name }}</small></p>
-            {% endif %}
-          </div>
-        </div>
-        <p class="mb-1">{{ product.description|truncatechars:90 }}</p>
-      </a>
-      {% endfor %}
+    <div class="text-end mb-3">
+      {% if user.is_authenticated and user.profile.role == "buyer" %}
+        <a href="{% url 'cart_view' %}" class="btn btn-outline-success">🛒 View Cart</a>
+      {% endif %}
+    </div>
 
-    </div>
+    {% if products %}
+      <div class="list-group">
+        {% for product in products %}
+          <div class="list-group-item d-flex align-items-center">
+            <!-- Product image -->
+            <div class="me-3">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" 
+                     class="img-thumbnail" style="width:120px; height:120px; object-fit:cover;">
+              {% else %}
+                <img src="{% static 'images/default-product.jpg' %}" alt="No image" 
+                     class="img-thumbnail" style="width:120px; height:120px; object-fit:cover;">
+              {% endif %}
+            </div>
+
+            <!-- Product details -->
+            <div class="flex-grow-1">
+              <h5 class="mb-1">{{ product.name }}</h5>
+              <small class="text-muted">{{ product.city }}, {{ product.state }}</small>
+              <p class="mb-1">{{ product.description|truncatechars:90 }}</p>
+              <span class="h5 text-success">Ksh {{ product.price|floatformat:2 }}</span>
+            </div>
+
+            <!-- Controls -->
+            <div class="text-end">
+              {% if product.seller %}
+                <p class="mb-0"><small>Seller: {{ product.seller.name }}</small></p>
+              {% endif %}
+
+              {% if user.is_authenticated and user.profile.role == "buyer" %}
+                <!-- Buyer sees Add to Cart -->
+                <form method="post" action="{% url 'add_to_cart' product.id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">Add to Cart</button>
+                </form>
+              {% elif user.is_authenticated and user.profile.role == "seller" and product.seller.user == user %}
+                <!-- Seller sees Manage Product -->
+                <a href="{% url 'edit_product' product.id %}" class="btn btn-secondary">Edit</a>
+                <a href="{% url 'delete_product' product.id %}" class="btn btn-danger"
+                   onclick="return confirm('Delete this product?');">Delete</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
     {% else %}
-    <div class="alert alert-warning" role="alert">
-      No produce listings match this search. Adjust your filters or add new products via admin.
-    </div>
+      <div class="alert alert-warning" role="alert">
+        No produce listings match this search. Adjust your filters.
+      </div>
     {% endif %}
   </div>
 </div>
 {% endblock %}
 
-{% block scripts %}
-{{ products_data|json_script:"products-data" }}
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const products = JSON.parse(document.getElementById('products-data').textContent);
-    
-    if(document.getElementById('map')) {
-        var map = L.map('map').setView([-1.286389, 36.817223], 6);
-        
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap'
-        }).addTo(map);
 
-        products.forEach(function(p) {
-            if (p.latitude && p.longitude) {
-                L.marker([p.latitude, p.longitude])
-                 .addTo(map)
-                 .bindPopup(`<strong>${p.name}</strong><br>Ksh ${p.price}<br>Seller: ${p.seller_name}`);
-            }
-        });
+  {% block scripts %}
+  <!-- Leaflet.js -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+    // Quantity total update
+    const quantityInput = document.getElementById('id_quantity');
+    const totalOutput = document.getElementById('checkout-total');
+    const price = Number({{ product.price|floatformat:2 }});
+
+    function updateTotal() {
+      const quantity = Number(quantityInput.value || 1);
+      totalOutput.textContent = `Ksh${(price * Math.max(quantity, 1)).toFixed(2)}`;
     }
-});
-</script>
-{% endblock %}
-  
 
+    if (quantityInput) {
+      quantityInput.addEventListener('change', updateTotal);
+      quantityInput.addEventListener('input', updateTotal);
+      updateTotal();
+    }
 
+    // Map picker
+    const map = L.map('map').setView([-1.286389, 36.817223], 12); // Nairobi default
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
 
+    let marker;
+    map.on('click', function (e) {
+      const lat = e.latlng.lat;
+      const lng = e.latlng.lng;
+
+      if (marker) {
+        marker.setLatLng(e.latlng);
+      } else {
+        marker = L.marker(e.latlng).addTo(map);
+      }
+
+      document.getElementById('id_lat').value = lat;
+      document.getElementById('id_lng').value = lng;
+    });
+  </script>
+  {% endblock %}

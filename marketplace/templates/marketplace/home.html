@@ -1,0 +1,59 @@
+{% extends 'marketplace/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+  <!-- Hero Section -->
+  <div class="text-center mb-5">
+    <h1 class="display-4 fw-bold">🌾 Farm Produce Marketplace</h1>
+    <p class="lead text-muted">Connecting local farmers with buyers — fresh, affordable, and nearby.</p>
+    <a href="{% url 'buyer_dashboard' %}" class="btn btn-success btn-lg mt-3">
+      <i class="bi bi-basket"></i> Browse All Products
+    </a>
+  </div>
+
+  <!-- Featured Products -->
+  <h2 class="h4 fw-bold mb-3">Featured Products</h2>
+  <div class="row">
+    {% for product in featured %}
+      <div class="col-md-3 mb-4">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-body text-center">
+            <h5 class="card-title fw-semibold">{{ product.name }}</h5>
+            <p class="text-success fw-bold">Ksh {{ product.price }}</p>
+            <a href="{% url 'product_detail' product.pk %}" class="btn btn-outline-success btn-sm">
+              <i class="bi bi-eye"></i> View
+            </a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-muted">No featured products available.</p>
+    {% endfor %}
+  </div>
+
+  <!-- Categories -->
+  <h2 class="h4 fw-bold mt-5 mb-3">Browse Categories</h2>
+  <div class="row">
+    {% for category in categories %}
+      <div class="col-md-2 mb-3">
+        <a href="{% url 'product_category' category.name %}" class="btn btn-outline-primary w-100">
+          <i class="bi bi-tags"></i> {{ category.name }}
+        </a>
+      </div>
+    {% empty %}
+      <p class="text-muted">No categories available.</p>
+    {% endfor %}
+  </div>
+
+  <!-- Call to Action -->
+  <div class="text-center mt-5">
+    <h4 class="fw-bold">Are you a farmer?</h4>
+    <p class="text-muted">Join the marketplace and start selling your produce today.</p>
+    <a href="{% url 'add_product' %}" class="btn btn-warning btn-lg">
+      <i class="bi bi-plus-circle"></i> Add a Product
+    </a>
+  </div>
+</div>
+{% endblock %}
+

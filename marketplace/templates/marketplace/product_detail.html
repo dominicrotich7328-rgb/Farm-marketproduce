@@ -1,61 +1,88 @@
 {% extends 'marketplace/base.html' %}
+{% load static %}
+
 {% block content %}
-<div class="row gy-4">
-  <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h2 class="card-title">{{ product.name }}</h2>
-        <h5 class="text-success mb-3">ksh{{ product.price }}</h5>
-        <p class="card-text">{{ product.description }}</p>
-        <p class="mb-1"><strong>Address:</strong> {{ product.location_label }}</p>
-        {% if product.seller %}
-        <p class="mb-1"><strong>Seller:</strong> <a href="{{ product.seller.get_absolute_url }}">{{ product.seller.name }}</a></p>
-        <p class="mb-1"><strong>Seller location:</strong> {{ product.seller.location_label }}</p>
-        {% endif %}
-        <p class="text-muted"><small>Created {{ product.created_at|date:'M d, Y' }}</small></p>
-        <form method="post" action="{% url 'cart_add' product.pk %}" class="row g-2 mt-3">
-          {% csrf_token %}
-          <div class="col-auto" style="width: 120px;">
-            <input type="number" name="quantity" min="1" value="1" class="form-control">
-          </div>
-          <div class="col-auto">
-            <button type="submit" class="btn btn-warning">Add to cart</button>
-          </div>
-          <div class="col-auto">
-            <a href="{% url 'checkout' product.pk %}" class="btn btn-success">Checkout</a>
-          </div>
-          <div class="col-auto">
-            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Back</a>
-          </div>
-        </form>
+<div class="container mt-5">
+  <div class="row gy-4">
+    <!-- Product Info -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h2 class="card-title fw-bold">{{ product.name }}</h2>
+          <h4 class="text-success mb-3">Ksh {{ product.price }}</h4>
+          <p class="card-text">{{ product.description }}</p>
+
+          <ul class="list-unstyled mb-3">
+            <li><strong>Address:</strong> {{ product.location_label }}</li>
+            {% if product.seller %}
+              <li><strong>Seller:</strong>
+                <a href="{{ product.seller.get_absolute_url }}" class="text-decoration-none">
+                  {{ product.seller.name }}
+                </a>
+              </li>
+              <li><strong>Seller Location:</strong> {{ product.seller.location_label }}</li>
+            {% endif %}
+            <li class="text-muted"><small>Listed on {{ product.created_at|date:'M d, Y' }}</small></li>
+          </ul>
+
+          <!-- Buyer Actions -->
+          <form method="post" action="{% url 'add_to_cart' product.pk %}" class="row g-2 align-items-center">
+            {% csrf_token %}
+            <div class="col-auto">
+              <input type="number" name="quantity" min="1" value="1" class="form-control">
+            </div>
+            <div class="col-auto">
+              <button type="submit" class="btn btn-warning">
+                <i class="bi bi-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+            <div class="col-auto">
+              <a href="{% url 'checkout_cart' %}" class="btn btn-success">
+                <i class="bi bi-credit-card"></i> Checkout
+              </a>
+            </div>
+            <div class="col-auto">
+              <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back
+              </a>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
-    {% if related_products %}
-    <div class="card shadow-sm mt-4">
-      <div class="card-body">
-        <h4 class="h5">More from this seller</h4>
-        <ul class="list-group list-group-flush">
-          {% for item in related_products %}
-            <li class="list-group-item">
-              <a href="{% url 'product_detail' item.pk %}">{{ item.name }}</a>
-              <span class="float-end text-success">ksh{{ item.price }}</span>
-            </li>
-          {% endfor %}
-        </ul>
+
+      <!-- Related Products -->
+      {% if related_products %}
+      <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body">
+          <h4 class="h5 fw-bold mb-3">More from this Seller</h4>
+          <ul class="list-group list-group-flush">
+            {% for item in related_products %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <a href="{% url 'product_detail' item.pk %}" class="text-decoration-none">
+                  {{ item.name }}
+                </a>
+                <span class="text-success fw-semibold">Ksh {{ item.price }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
       </div>
+      {% endif %}
     </div>
-    {% endif %}
-  </div>
-  <div class="col-lg-6">
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h3 class="h5">Location on the map</h3>
-        <div id="detail-map" class="rounded" style="height: 400px;"></div>
+
+    <!-- Map Section -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <h3 class="h5 fw-bold mb-3">Location on the Map</h3>
+          <div id="detail-map" class="rounded border" style="height: 400px;"></div>
+        </div>
       </div>
     </div>
   </div>
 </div>
 {% endblock %}
+
 
 {% block scripts %}
 <script>
